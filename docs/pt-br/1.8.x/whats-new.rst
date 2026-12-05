@@ -7,6 +7,11 @@ Esta página resume as novidades e melhorias introduzidas na série **1.8.x** do
 .. note::
    Esta página deve ser atualizada a cada nova release publicada.
 
+Versão 1.8.17
+=============
+
+- **Correção: "Acesso Negado" Após Login Bem-Sucedido**: a ``SuapLoginView`` mostrava ``access_denied.html`` a todo usuário já autenticado que chegasse ao ``LOGIN_URL``, inclusive quando o callback OAuth2 chegava duas vezes (o segundo falha no ``state`` e volta ao login) ou por favorito/link antigo. Agora a página de acesso negado só aparece quando há ``next`` (uma página protegida negou acesso); sem ``next``, o usuário vai para ``LOGIN_REDIRECT_URL``.
+
 Versão 1.8.16
 =============
 

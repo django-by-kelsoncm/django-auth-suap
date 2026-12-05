@@ -7,6 +7,11 @@ This page summarizes the new features and improvements introduced in the **1.8.x
 .. note::
    This page must be updated with every new release published.
 
+Version 1.8.17
+==============
+
+- **Fix: "Access Denied" After a Successful Login**: ``SuapLoginView`` rendered ``access_denied.html`` for every authenticated user reaching ``LOGIN_URL``, including when the OAuth2 callback arrived twice (the second one fails the ``state`` check and falls back to login) or via a bookmark/old link. The access-denied page is now shown only when ``next`` is present (a protected page denied access); without ``next``, the user is redirected to ``LOGIN_REDIRECT_URL``.
+
 Version 1.8.16
 ==============
 
