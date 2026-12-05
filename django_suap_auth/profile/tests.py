@@ -718,8 +718,9 @@ def test_inline_json_editor_widget_inclui_js_de_inicializacao_apos_o_jsoneditor(
 
     js = [str(path) for path in InlineJSONEditorWidget().media._js]
 
-    assert js[-1] == "django_suap_auth_profile/js/inline_json_editor.js"
-    assert any("jsoneditor" in path for path in js[:-1])
+    # django-json-widget >= 2.2 acrescenta o próprio django_json_widget.js; basta vir depois do jsoneditor.
+    ours = js.index("django_suap_auth_profile/js/inline_json_editor.js")
+    assert any("jsoneditor.min.js" in path for path in js[:ours])
 
 
 @pytest.mark.django_db

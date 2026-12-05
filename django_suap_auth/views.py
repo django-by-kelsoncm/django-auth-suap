@@ -50,6 +50,12 @@ class SuapLoginView(View):
     page is rendered instead, explaining that the user is logged in but does
     not have permission for the page requested. Subclass this view and
     override ``access_denied_template`` to customize it.
+
+    The access-denied page is only shown when a ``next`` parameter is present,
+    i.e. when a protected page sent the user here. An authenticated user that
+    reaches this view without ``next`` (a repeated OAuth2 callback that fell
+    back to ``LOGIN_URL``, a bookmark, an old link) is redirected to
+    ``settings.LOGIN_REDIRECT_URL``.
     """
 
     intermediate_template = "django_suap_auth/login.html"
@@ -57,7 +63,7 @@ class SuapLoginView(View):
 
     def get(self, request):
         if request.user.is_authenticated:
-            return self._render_access_denied(request)
+            return self._handle_authenticated(request)
 
         cfg = get_suap_settings()
         storage = messages.get_messages(request)
@@ -75,13 +81,21 @@ class SuapLoginView(View):
     def post(self, request):
         """Handle form submission from the intermediate login page."""
         if request.user.is_authenticated:
-            return self._render_access_denied(request)
+            return self._handle_authenticated(request)
 
         client = get_oauth2_client()
         state = generate_state()
         request.session["suap_oauth2_state"] = state
         authorization_url = client.get_authorization_url(state)
         return redirect(authorization_url)
+
+    def _handle_authenticated(self, request):
+        """Deny only when a protected page sent the user here (``next`` present)."""
+        from django.conf import settings
+
+        if request.GET.get("next") or request.POST.get("next"):
+            return self._render_access_denied(request)
+        return redirect(settings.LOGIN_REDIRECT_URL)
 
     def _render_access_denied(self, request):
         """Render the access-denied page for an already-authenticated user."""

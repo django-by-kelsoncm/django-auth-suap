@@ -1366,7 +1366,7 @@ def test_login_view_get_shows_access_denied_when_authenticated(client_fixture):
     user = User.objects.create_user(username="20211234567", email="joao@ifrn.edu.br")
     client_fixture.force_login(user)
 
-    response = client_fixture.get("/auth/suap/login/")
+    response = client_fixture.get("/auth/suap/login/?next=/admin/")
     assert response.status_code == 403
     assert "django_suap_auth/access_denied.html" in [t.name for t in response.templates]
     assert "20211234567" in response.content.decode()
@@ -1378,9 +1378,22 @@ def test_login_view_post_shows_access_denied_when_authenticated(client_fixture):
     user = User.objects.create_user(username="20211234567", email="joao@ifrn.edu.br")
     client_fixture.force_login(user)
 
-    response = client_fixture.post("/auth/suap/login/")
+    response = client_fixture.post("/auth/suap/login/", {"next": "/admin/"})
     assert response.status_code == 403
     assert "django_suap_auth/access_denied.html" in [t.name for t in response.templates]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("method", ["get", "post"])
+def test_login_view_redirects_authenticated_user_without_next(client_fixture, settings, method):
+    settings.LOGIN_REDIRECT_URL = "/painel-inicial/"
+    User = get_user_model()
+    user = User.objects.create_user(username="20211234567", email="joao@ifrn.edu.br")
+    client_fixture.force_login(user)
+
+    response = getattr(client_fixture, method)("/auth/suap/login/")
+    assert response.status_code == 302
+    assert response["Location"] == "/painel-inicial/"
 
 
 @pytest.mark.django_db
